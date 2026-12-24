@@ -1,0 +1,17 @@
+# python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# node
+node_modules/
+frontend/dist/
+
+# generated pipeline output (recreated on every run)
+data/output/
+
+# os / editors
+.DS_Store
+.idea/
+.vscode/

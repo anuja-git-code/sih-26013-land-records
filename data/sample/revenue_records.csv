@@ -1,0 +1,121 @@
+parcel_id,survey_no,owner_name,village,ward_no,land_use,recorded_area_sqm,mutation_status,source_crs
+REV-0001,PN-0001,Arjun Bhosale,Pimpri,W14,Commercial,1937.9,Pending,WGS84
+REV-0002,PN-0002,Ritu Joshi,Pimpri,W15,Commercial,1935.9,Updated,WGS84
+REV-0003,PN-0003,Shalini Jadhav,Pimpri,W16,Residential,1889.0,Updated,WGS84
+REV-0004,PN-0004,Swati Chavan,Pimpri,W14,Residential,1894.5,Updated,WGS84
+REV-0005,PN-0005,Ritu Bhosale,Pimpri,W15,Commercial,1968.9,Updated,WGS84
+REV-0006,PN-0006,Farida Kamble,Pimpri,W16,Residential,1908.4,Updated,WGS84
+REV-0007,PN-0007,Suresh Joshi,Pimpri,W14,Commercial,1905.6,Updated,WGS84
+REV-0008,PN-0008,Asha Patil,Pimpri,W15,Residential,1937.0,Updated,WGS84
+REV-0009,PN-0009,Lata Shaikh,Pimpri,W16,Residential,1959.6,Updated,WGS84
+REV-0010,PN-0010,Imran Kamble,Pimpri,W14,Commercial,1908.1,Updated,WGS84
+REV-0011,PN-0011,Shalini Shaikh,Pimpri,W15,Residential,1901.9,Updated,WGS84
+REV-0012,PN-0012,Pooja Khan,Pimpri,W16,Commercial,1902.0,Pending,WGS84
+REV-0013,PN-0013,Anil Jadhav,Pimpri,W14,Commercial,1926.6,Updated,WGS84
+REV-0014,PN-0014,Arjun Jadhav,Pimpri,W15,Commercial,1868.4,Updated,WGS84
+REV-0015,PN-0015,Anil Bhosale,Pimpri,W16,Residential,1928.7,Updated,WGS84
+REV-0016,PN-0016,Lata Gaikwad,Pimpri,W14,Commercial,1882.4,Updated,WGS84
+REV-0017,PN-0017,Sunita More,Pimpri,W15,Residential,1950.2,Pending,WGS84
+REV-0018,PN-0018,Vikram Gaikwad,Pimpri,W16,Commercial,1947.5,Updated,WGS84
+REV-0019,PN-0019,Sunita Patil,Pimpri,W14,Residential,1882.1,Pending,WGS84
+REV-0020,,Asha Kulkarni,Pimpri,W15,Residential,1895.8,Updated,WGS84
+REV-0021,PN-0021,Ritu Pawar,Pimpri,W16,Residential,1909.8,Updated,WGS84
+REV-0022,PN-0022,Suresh Patill,Pimpri,W14,Public / Institutional,1924.5,Updated,WGS84
+REV-0023,PN-0023,Ritu Chavan,Pimpri,W15,Residential,1864.1,Updated,WGS84
+REV-0024,PN-0024,Shalini Kulkarni,Pimpri,W16,Commercial,1894.8,Updated,WGS84
+REV-0025,PN-0025,Pooja Shinde,Pimpri,W14,Mixed Use,1866.8,Updated,WGS84
+REV-0026,PN-0026,Arjun Kamble,Pimpri,W15,Residential,1936.8,Updated,WGS84
+REV-0027,PN-0027,Rahul Bhosale,Pimpri,W16,Public / Institutional,1952.6,Pending,WGS84
+REV-0028,PN-0028,Farida Patil,Pimpri,W14,Residential,1905.6,Updated,WGS84
+REV-0029,PN-0029,Shalini More,Pimpri,W15,Commercial,1926.1,Updated,WGS84
+REV-0030,PN-0030,Arjun Gaikwad,Pimpri,W16,Residential,1887.1,Updated,WGS84
+REV-0031,PN-0031,Swati Jadhav,Pimpri,W14,Residential,1914.9,Updated,WGS84
+REV-0032,PN-0032,Meena More,Pimpri,W15,Residential,1958.1,Updated,WGS84
+REV-0033,PN-0033,Arjun More,Pimpri,W16,Residential,2608.8,Updated,WGS84
+REV-0034,PN-0034,Priya More,Pimpri,W14,Mixed Use,1920.8,Pending,WGS84
+REV-0035,PN-0035,Rahul Kulkarni,Pimpri,W15,Residential,1906.5,Updated,WGS84
+REV-0036,PN-0036,Imran Kamble,Pimpri,W16,public,2551.8,Pending,WGS84
+REV-0037,PN-0037,Pooja Khan,Pimpri,W14,Commercial,1978.3,Updated,WGS84
+REV-0038,PN-0038,Neha Khan,Pimpri,W15,Commercial,1866.4,Updated,WGS84
+REV-0039,PN-0039,Mohit Shinde,Pimpri,W16,Residential,1892.1,Updated,WGS84
+REV-0040,PN-0016,Swati More,Pimpri,W14,Residential,1928.6,Pending,WGS84
+REV-0041,PN-0041,Farida Joshi,Pimpri,W15,Residential,1910.4,Updated,WGS84
+REV-0042,PN-0042,Imran Shaikh,Pimpri,W16,Mixed Use,1891.4,Updated,WGS84
+REV-0043,PN-0043,Suresh More,Pimpri,W14,Public / Institutional,1886.3,Pending,WGS84
+REV-0044,PN-0044,Asha Khan,Pimpri,W15,residential ,2615.0,Updated,WGS84
+REV-0045,PN-0045,Sanjay Bhosale,Pimpri,W16,Residential,1900.3,Updated,WGS84
+REV-0046,PN-0046,Lata Chavan,Pimpri,W14,Commercial,1934.8,Updated,WGS84
+REV-0047,PN-0047,Priya Kulkarni,Pimpri,W15,Commercial,1867.0,Updated,WGS84
+REV-0048,PN-0048,Arjun Kamble,Pimpri,W16,Public / Institutional,2622.4,Pending,WGS84
+REV-0049,PN-0049,Asha Kulkarni,Pimpri,W14,Residential,1879.5,Updated,WGS84
+REV-0050,PN-0050,Sanjay Pawar,Pimpri,W15,Residential,2609.5,Updated,WGS84
+REV-0051,,Ritu Kulkarni,Pimpri,W16,mixed,2589.3,Updated,WGS84
+REV-0052,PN-0052,Anil Shaikh,Pimpri,W14,mixed,2657.5,Pending,WGS84
+REV-0053,PN-0053,Mohit Shinde,Pimpri,W15,Residential,1897.1,Updated,WGS84
+REV-0054,PN-0054,Ravi Joshi,Pimpri,W16,Residential,1931.8,Pending,WGS84
+REV-0055,,Mohit Pawar,Pimpri,W14,Residential,1897.7,Updated,WGS84
+REV-0056,PN-0056,Vikram Deshpande,Pimpri,W15,Commercial,1933.8,Updated,WGS84
+REV-0057,PN-0057,Swati Gaikwad,Pimpri,W16,Residential,1894.9,Updated,WGS84
+REV-0058,PN-0058,Ramesh Khan,Pimpri,W14,Commercial,1897.3,Updated,WGS84
+REV-0059,PN-0059,Mohit Kulkarni,Pimpri,W15,Commercial,1956.5,Updated,WGS84
+REV-0060,PN-0060,Neha Shinde,Pimpri,W16,Residential,1874.4,Updated,WGS84
+REV-0061,PN-0061,Ritu Chavan,Pimpri,W14,Commercial,2497.5,Pending,WGS84
+REV-0062,PN-0062,Rahul Khan,Pimpri,W15,Commercial,1897.0,Updated,WGS84
+REV-0063,PN-0063,Mohit Kulkarni,Pimpri,W16,Residential,1881.0,Updated,WGS84
+REV-0064,PN-0064,Kavita Khan,Pimpri,W14,Residential,1883.2,Updated,WGS84
+REV-0065,PN-0048,Vikram Bhosale,Pimpri,W15,Residential,1903.8,Updated,WGS84
+REV-0066,PN-0066,Priya Shinde,Pimpri,W16,Residential,1856.5,Pending,WGS84
+REV-0067,PN-0067,Mohit Khan,Pimpri,W14,Residential,1960.2,Pending,WGS84
+REV-0068,PN-0068,Suresh Chavan,Pimpri,W15,Commercial,1960.2,Updated,WGS84
+REV-0069,PN-0069,Priya Joshi,Pimpri,W16,Residential,2566.6,Updated,WGS84
+REV-0070,PN-0070,Pooja Shaikh,Pimpri,W14,RESIDENTIAL,2559.8,Updated,WGS84
+REV-0071,PN-0071,Lata Kulkarni,Pimpri,W15,Residential,1949.5,Updated,WGS84
+REV-0072,PN-0072,Mohit Shinde,Pimpri,W16,RESIDENTIAL,2550.2,Pending,WGS84
+REV-0073,PN-0073,Deepak Jadhav,Pimpri,W14,Commercial,1985.3,Updated,WGS84
+REV-0074,PN-0074,Pooja Shaikh,Pimpri,W15,Residential,1923.5,Updated,WGS84
+REV-0075,PN-0075,Sanjay Shaikh,Pimpri,W16,Residential,1904.3,Pending,WGS84
+REV-0076,,Suresh Shaikh,Pimpri,W14,Commercial,1891.6,Updated,WGS84
+REV-0077,PN-0077,Meena Joshi,Pimpri,W15,Residential,1917.1,Updated,WGS84
+REV-0078,PN-0078,Nitin Shaikh,Pimpri,W16,Commercial,1958.0,Updated,WGS84
+REV-0079,PN-0079,Swati Chavan,Pimpri,W14,Residential,1918.1,Pending,WGS84
+REV-0080,PN-0080,Swati Chavan,Pimpri,W15,Residential,1981.8,Updated,WGS84
+REV-0081,PN-0081,Meena Kulkarni,Pimpri,W16,Commercial,1907.3,Pending,WGS84
+REV-0082,PN-0082,Ritu Pawar,Pimpri,W14,Residential,1924.2,Updated,WGS84
+REV-0083,PN-0083,Lata Gaikwad,Pimpri,W15,Residential,1918.2,Updated,WGS84
+REV-0084,PN-0084,Neha Shinde,Pimpri,W16,Commercial,1885.1,Updated,WGS84
+REV-0085,PN-0085,Ramesh Joshi,Pimpri,W14,Commercial,1938.5,Pending,WGS84
+REV-0086,PN-0086,Rahul Patil,Pimpri,W15,Mixed Use,1877.5,Updated,WGS84
+REV-0087,PN-0087,Swati Khan,Pimpri,W16,Residential,1980.3,Updated,WGS84
+REV-0088,PN-0088,Ramesh Chavan,Pimpri,W14,Commercial,1914.9,Pending,WGS84
+REV-0089,PN-0083,Meena Shaikh,Pimpri,W15,Public / Institutional,1926.0,Updated,WGS84
+REV-0090,PN-0090,Ravi More,Pimpri,W16,com,2554.9,Pending,WGS84
+REV-0091,PN-0091,Farida More,Pimpri,W14,Residential,1895.6,Updated,WGS84
+REV-0092,PN-0092,Rahul Khan,Pimpri,W15,Residential,1904.9,Pending,WGS84
+REV-0093,PN-0093,Ravi Deshpande,Pimpri,W16,Commercial,1949.2,Updated,WGS84
+REV-0094,PN-0094,Arjun Joshi,Pimpri,W14,Public / Institutional,1873.2,Pending,WGS84
+REV-0095,PN-0095,Neha Shinde,Pimpri,W15,Public / Institutional,1925.8,Pending,WGS84
+REV-0096,PN-0096,Sunita Gaikwad,Pimpri,W16,Commercial,1936.7,Pending,WGS84
+REV-0097,PN-0097,Imran Bhosale,Pimpri,W14,Residential,1953.6,Updated,WGS84
+REV-0098,PN-0098,Swati Jadhav,Pimpri,W15,Residential,1952.0,Updated,WGS84
+REV-0099,PN-0099,Kavita Khan,Pimpri,W16,Commercial,1926.0,Updated,WGS84
+REV-0100,PN-0100,Ravi Chavan,Pimpri,W14,mixed,2564.0,Updated,WGS84
+REV-0101,PN-0101,Lata Chavan,Pimpri,W15,Commercial,1948.7,Updated,WGS84
+REV-0102,PN-0102,Pooja Chavan,Pimpri,W16,Residential,1968.7,Pending,WGS84
+REV-0103,PN-0103,Vikram Pawar,Pimpri,W14,Residential,1926.5,Pending,WGS84
+REV-0104,PN-0104,Neha Shinde,Pimpri,W15,Residential,1918.6,Updated,WGS84
+REV-0105,PN-0105,Ramesh More,Pimpri,W16,Public / Institutional,1893.4,Pending,WGS84
+REV-0106,PN-0106,Anil Chavan,Pimpri,W14,Residential,1926.4,Updated,WGS84
+REV-0107,PN-0107,Shalini Deshpande,Pimpri,W15,Residential,1953.7,Updated,WGS84
+REV-0108,PN-0108,Nitin Khan,Pimpri,W16,Residential,1888.3,Updated,WGS84
+REV-0109,PN-0109,Imran Joshi,Pimpri,W14,Residential,2567.2,Updated,WGS84
+REV-0110,PN-0110,Imran Bhosale,Pimpri,W15,Residential,1853.2,Updated,WGS84
+REV-0111,PN-0111,Swati Joshi,Pimpri,W16,Residential,1924.5,Updated,WGS84
+REV-0112,PN-0112,Sanjay Shinde,Pimpri,W14,residential ,2599.3,Pending,WGS84
+REV-0113,PN-0113,Pooja Shaikh,Pimpri,W15,Commercial,1940.2,Updated,WGS84
+REV-0114,PN-0114,Ravi Shinde,Pimpri,W16,Public / Institutional,1862.4,Pending,WGS84
+REV-0115,PN-0115,Sunita Shinde,Pimpri,W14,Commercial,1906.9,Pending,WGS84
+REV-0116,PN-0116,Meena Shinde,Pimpri,W15,Residential,1943.0,Pending,WGS84
+REV-0117,PN-0117,Asha Gaikwad,Pimpri,W16,Residential,1967.8,Pending,WGS84
+REV-0118,PN-0118,Asha Chavan,Pimpri,W14,Commercial,1922.3,Updated,WGS84
+REV-0119,PN-0119,Vikram Pawar,Pimpri,W15,Residential,1898.1,Updated,WGS84
+REV-0120,PN-0120,Neha Kulkarni,Pimpri,W16,Residential,1942.4,Pending,WGS84
