@@ -1,20 +1,16 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { api, num, pct } from './api'
-import MapView from './components/MapView'
-import ConflictList from './components/ConflictList'
-import EvidencePanel from './components/EvidencePanel'
-import AuditTrail from './components/AuditTrail'
-import ReportPanel from './components/ReportPanel'
-
-const SOURCE_LAYERS = [
-  { key: 'revenue_parcels', label: 'Revenue parcels', source: 'Revenue register', color: '#2563eb' },
-  { key: 'municipal_utility_parcels', label: 'Municipal utility parcels', source: 'Municipal GIS', color: '#7c3aed' },
-  { key: 'drone_footprints', label: 'Drone footprints', source: 'Drone survey', color: '#0f766e' },
-  { key: 'building_extraction', label: 'Extracted buildings', source: 'Ortho + DSM/DTM', color: '#f97316' },
-  { key: 'ground_truth_points', label: 'Ground truth points', source: 'Field GT', color: '#b45309' },
-  { key: 'gnss_control_points', label: 'GNSS control points', source: 'CORS-GNSS', color: '#be123c' },
-  { key: 'harmonized_cadastral', label: 'Harmonised cadastral', source: 'Pipeline output', color: '#15803d' },
-]
+import { api } from './api'
+import { ROLES, clearSession, loadSession, saveSession } from './auth'
+import { useHashRoute } from './router'
+import Shell from './components/Shell'
+import Home from './pages/Home'
+import Login from './pages/Login'
+import Overview from './pages/Overview'
+import Workbench from './pages/Workbench'
+import Conflicts from './pages/Conflicts'
+import Sources from './pages/Sources'
+import Audit from './pages/Audit'
+import Reports from './pages/Reports'
 
 const DEFAULT_VISIBLE = {
   ortho: true,
@@ -27,7 +23,12 @@ const DEFAULT_VISIBLE = {
   harmonized_cadastral: true,
 }
 
+const PROTECTED = ['/dashboard', '/workbench', '/conflicts', '/sources', '/audit', '/reports']
+
 export default function App() {
+  const { path, navigate } = useHashRoute()
+  const [user, setUser] = useState(() => loadSession())
+
   const [dataset, setDataset] = useState(null)
   const [layers, setLayers] = useState({})
   const [raster, setRaster] = useState(null)
@@ -38,14 +39,15 @@ export default function App() {
   const [audit, setAudit] = useState([])
   const [stats, setStats] = useState(null)
   const [selectedId, setSelectedId] = useState(null)
-  const [tab, setTab] = useState('conflicts')
   const [filter, setFilter] = useState('open')
-  const [officer, setOfficer] = useState('Ana Sathe')
   const [busy, setBusy] = useState(false)
   const [booting, setBooting] = useState(true)
+  const [booted, setBooted] = useState(false)
   const [error, setError] = useState(null)
   const [toast, setToast] = useState(null)
   const [uploadLayer, setUploadLayer] = useState('revenue_parcels')
+
+  const canEdit = !!ROLES[user?.role]?.canEdit
 
   const loadLayers = useCallback(async () => {
     const data = await api.layers()
@@ -67,9 +69,12 @@ export default function App() {
     await loadLayers()
   }, [loadLayers])
 
+  // Load the sample dataset only after sign-in, so the public home page stays light.
   useEffect(() => {
+    if (!user || booted) return undefined
     let cancelled = false
     ;(async () => {
+      setBooting(true)
       try {
         let status = await api.status()
         if (!status.dataset_loaded) {
@@ -80,6 +85,7 @@ export default function App() {
         setDataset(status.dataset)
         await loadLayers()
         if (status.harmonized) await loadResults()
+        if (!cancelled) setBooted(true)
       } catch (err) {
         if (!cancelled) setError(`Could not reach the backend. ${err.message}`)
       } finally {
@@ -89,15 +95,45 @@ export default function App() {
     return () => {
       cancelled = true
     }
-  }, [loadLayers, loadResults])
+  }, [user, booted, loadLayers, loadResults])
+
+  // Route guard: unknown or protected pages send the visitor to the right place.
+  useEffect(() => {
+    if (!user && PROTECTED.includes(path)) {
+      const next = path === '/dashboard' ? '/login' : `/login?next=${encodeURIComponent(path)}`
+      navigate(next, true)
+    } else if (user && (path === '/login' || path === '/')) {
+      const wanted = new URLSearchParams(window.location.hash.split('?')[1] || '').get('next')
+      navigate(wanted && PROTECTED.includes(wanted) ? wanted : '/dashboard', true)
+    }
+  }, [user, path, navigate])
 
   useEffect(() => {
-    if (!toast) return
+    if (!toast) return undefined
     const timer = setTimeout(() => setToast(null), 4200)
     return () => clearTimeout(timer)
   }, [toast])
 
+  const signIn = (account) => {
+    saveSession(account)
+    setUser(account)
+    // The route guard below sends the user to ?next=… or to the overview.
+    setToast(`Signed in as ${account.name} · ${ROLES[account.role].label}`)
+  }
+
+  const signOut = () => {
+    clearSession()
+    setUser(null)
+    setSelectedId(null)
+    navigate('/', true)
+    setToast('Signed out')
+  }
+
   const runHarmonization = async () => {
+    if (!canEdit) {
+      setToast('Read-only role: you cannot run harmonisation.')
+      return
+    }
     setBusy(true)
     setError(null)
     try {
@@ -110,7 +146,9 @@ export default function App() {
       setStats(result.stats)
       setVisible((prev) => ({ ...prev, harmonized_cadastral: true }))
       setFilter('open')
-      setToast(`Harmonised ${result.stats.parcels} parcels in ${result.stats.elapsed_ms} ms · ${result.stats.conflicts_open} items for officer review`)
+      setToast(
+        `Harmonised ${result.stats.parcels} parcels in ${result.stats.elapsed_ms} ms · ${result.stats.conflicts_open} items for officer review`,
+      )
     } catch (err) {
       setError(err.message)
     } finally {
@@ -119,10 +157,14 @@ export default function App() {
   }
 
   const decide = async (conflict, action, note) => {
+    if (!canEdit) {
+      setToast('Read-only role: you cannot decide conflicts.')
+      return
+    }
     setBusy(true)
     setError(null)
     try {
-      const response = await api.decide(conflict.id, action, officer, note)
+      const response = await api.decide(conflict.id, action, user.name, note)
       setConflicts((prev) => prev.map((c) => (c.id === conflict.id ? response.conflict : c)))
       setAudit((prev) => [...prev, response.audit_entry])
       setStats(response.stats)
@@ -142,6 +184,10 @@ export default function App() {
 
   const onUpload = async (file) => {
     if (!file) return
+    if (!canEdit) {
+      setToast('Read-only role: you cannot upload source files.')
+      return
+    }
     setBusy(true)
     setError(null)
     try {
@@ -159,244 +205,144 @@ export default function App() {
   const autoResolved = useMemo(() => conflicts.filter((c) => !c.requires_human), [conflicts])
   const selected = useMemo(() => conflicts.find((c) => c.id === selectedId) || null, [conflicts, selectedId])
 
-  const onSelect = (conflict) => {
+  const onSelect = (conflict) => setSelectedId(conflict.id)
+  const onToggle = (key) => setVisible((prev) => ({ ...prev, [key]: !prev[key] }))
+
+  const openConflictOnMap = (conflict) => {
     setSelectedId(conflict.id)
-    setTab('conflicts')
+    navigate('/workbench')
   }
 
-  const toggle = (key) => setVisible((prev) => ({ ...prev, [key]: !prev[key] }))
+  let page = null
+
+  if (!user) {
+    page = path === '/login' ? <Login onLogin={signIn} user={user} navigate={navigate} /> : <Home user={user} navigate={navigate} />
+  } else if (path === '/workbench') {
+    page = (
+      <Shell
+        user={user}
+        path={path}
+        navigate={navigate}
+        onLogout={signOut}
+        dataset={dataset}
+        openCount={openConflicts.length}
+        auditCount={audit.length}
+        error={error}
+        onDismissError={() => setError(null)}
+        flush
+      >
+        <Workbench
+          dataset={dataset}
+          layers={layers}
+          raster={raster}
+          visible={visible}
+          onToggle={onToggle}
+          harmonized={harmonized}
+          conflicts={conflicts}
+          rules={rules}
+          audit={audit}
+          stats={stats}
+          selectedId={selectedId}
+          selected={selected}
+          openConflicts={openConflicts}
+          autoResolved={autoResolved}
+          filter={filter}
+          setFilter={setFilter}
+          busy={busy}
+          booting={booting}
+          canEdit={canEdit}
+          user={user}
+          onRun={runHarmonization}
+          onDecide={decide}
+          onSelect={onSelect}
+          onClose={() => setSelectedId(null)}
+          onUpload={onUpload}
+          uploadLayer={uploadLayer}
+          setUploadLayer={setUploadLayer}
+          navigate={navigate}
+        />
+      </Shell>
+    )
+  } else {
+    let body
+    if (path === '/conflicts') {
+      body = (
+        <Conflicts
+          conflicts={conflicts}
+          rules={rules}
+          filter={filter}
+          setFilter={setFilter}
+          selected={selected}
+          selectedId={selectedId}
+          onSelect={onSelect}
+          onClose={() => setSelectedId(null)}
+          onDecide={decide}
+          onShowOnMap={openConflictOnMap}
+          officer={user.name}
+          busy={busy}
+          canEdit={canEdit}
+          hasRun={!!stats}
+          autoResolved={autoResolved}
+        />
+      )
+    } else if (path === '/sources') {
+      body = (
+        <Sources
+          dataset={dataset}
+          layers={layers}
+          stats={stats}
+          uploadLayer={uploadLayer}
+          setUploadLayer={setUploadLayer}
+          onUpload={onUpload}
+          busy={busy}
+          canEdit={canEdit}
+        />
+      )
+    } else if (path === '/audit') {
+      body = <Audit audit={audit} navigate={navigate} />
+    } else if (path === '/reports') {
+      body = <Reports stats={stats} dataset={dataset} rules={rules} conflicts={conflicts} navigate={navigate} />
+    } else {
+      body = (
+        <Overview
+          user={user}
+          role={ROLES[user.role]}
+          dataset={dataset}
+          stats={stats}
+          conflicts={conflicts}
+          harmonized={harmonized}
+          audit={audit}
+          busy={busy}
+          booting={booting}
+          canEdit={canEdit}
+          onRun={runHarmonization}
+          navigate={navigate}
+          onOpenConflict={openConflictOnMap}
+        />
+      )
+    }
+
+    page = (
+      <Shell
+        user={user}
+        path={PROTECTED.includes(path) ? path : '/dashboard'}
+        navigate={navigate}
+        onLogout={signOut}
+        dataset={dataset}
+        openCount={openConflicts.length}
+        auditCount={audit.length}
+        error={error}
+        onDismissError={() => setError(null)}
+      >
+        {body}
+      </Shell>
+    )
+  }
 
   return (
-    <div className="app">
-      <header className="topbar">
-        <div className="brand">
-          <div className="emblem" aria-hidden="true">
-            <svg viewBox="0 0 32 32" width="26" height="26">
-              <path d="M16 3l11 6v8c0 6.4-4.6 10.9-11 12C9.6 27.9 5 23.4 5 17V9l11-6z" fill="#f4b740" opacity="0.95" />
-              <path d="M10 20l3-4 2.4 2.6L20 12l2 8H10z" fill="#0b2545" />
-            </svg>
-          </div>
-          <div>
-            <div className="brand-title">BhuSetu <span>Geo-Harmonisation Console</span></div>
-            <div className="brand-sub">Automated integration of multi-source geospatial data for urban land records · SIH 2026 · PS 26013</div>
-          </div>
-        </div>
-        <div className="topbar-meta">
-          <div className="meta-item">
-            <span className="meta-label">Site</span>
-            <span className="meta-value">{dataset?.site || 'Synthetic demo site'}</span>
-          </div>
-          <label className="officer-field">
-            <span className="meta-label">Officer on duty</span>
-            <input value={officer} onChange={(e) => setOfficer(e.target.value)} aria-label="Officer name" />
-          </label>
-          <a className="btn ghost" href="/api/harmonized.geojson" download>
-            Export GeoJSON
-          </a>
-        </div>
-      </header>
-
-      <div className="workspace">
-        <aside className="panel left-panel">
-          <section className="card">
-            <div className="card-head">
-              <h2>Dataset</h2>
-              <span className={`chip ${dataset ? 'chip-ok' : ''}`}>{dataset ? 'Loaded' : 'Not loaded'}</span>
-            </div>
-            <div className="dataset-name">{dataset?.name || 'urban_multisource_demo'}</div>
-            <div className="dataset-sub">
-              {dataset ? `${dataset.parcel_count} parcels · ${dataset.record_count} revenue records · ${dataset.layers.length} sources` : 'Loading sample dataset…'}
-            </div>
-            <button className="btn primary wide" onClick={runHarmonization} disabled={busy || booting}>
-              {busy ? 'Working…' : stats ? 'Run harmonisation again' : 'Run harmonisation'}
-            </button>
-            <div className="run-note">
-              {stats ? `Last run ${stats.elapsed_ms} ms · ${stats.layers_ingested} sources · ${stats.extraction.footprints} footprints extracted` : 'CRS normalisation → feature extraction → matching → conflict rules'}
-            </div>
-          </section>
-
-          <section className="kpis">
-            <div className="kpi">
-              <span className="kpi-value">{stats ? stats.parcels : '—'}</span>
-              <span className="kpi-label">Harmonised parcels</span>
-            </div>
-            <div className="kpi">
-              <span className="kpi-value">{stats ? pct(stats.auto_approved / stats.parcels) : '—'}</span>
-              <span className="kpi-label">Auto-approved</span>
-            </div>
-            <div className="kpi warn">
-              <span className="kpi-value">{stats ? openConflicts.length : '—'}</span>
-              <span className="kpi-label">Open conflicts</span>
-            </div>
-            <div className="kpi">
-              <span className="kpi-value">{stats ? num(stats.mean_confidence, 2) : '—'}</span>
-              <span className="kpi-label">Mean confidence</span>
-            </div>
-          </section>
-
-          <section className="card">
-            <div className="card-head">
-              <h2>Layers</h2>
-              <span className="chip">{Object.keys(layers).length} available</span>
-            </div>
-            <ul className="layer-list">
-              <li>
-                <label className="layer-row">
-                  <input type="checkbox" checked={!!visible.ortho} onChange={() => toggle('ortho')} />
-                  <span className="swatch ortho" />
-                  <span className="layer-name">
-                    Orthophoto tile
-                    <small>EPSG:32643 · GeoTIFF</small>
-                  </span>
-                </label>
-              </li>
-              {SOURCE_LAYERS.map((layer) => {
-                const geo = layer.key === 'harmonized_cadastral' ? harmonized || layers[layer.key] : layers[layer.key]
-                const count = geo?.features?.length
-                const sourceMeta = dataset?.layers?.find((l) => l.key === layer.key)
-                return (
-                  <li key={layer.key}>
-                    <label className={`layer-row ${geo ? '' : 'disabled'}`}>
-                      <input
-                        type="checkbox"
-                        disabled={!geo}
-                        checked={!!visible[layer.key] && !!geo}
-                        onChange={() => toggle(layer.key)}
-                      />
-                      <span className="swatch" style={{ background: layer.color }} />
-                      <span className="layer-name">
-                        {layer.label}
-                        <small>
-                          {sourceMeta?.declared_crs || layer.source}
-                          {count !== undefined ? ` · ${count}` : ''}
-                        </small>
-                      </span>
-                    </label>
-                  </li>
-                )
-              })}
-            </ul>
-            <details className="upload">
-              <summary>Add a source file (.geojson)</summary>
-              <div className="upload-row">
-                <select value={uploadLayer} onChange={(e) => setUploadLayer(e.target.value)}>
-                  {SOURCE_LAYERS.filter((l) => !['building_extraction', 'harmonized_cadastral'].includes(l.key)).map((l) => (
-                    <option key={l.key} value={l.key}>
-                      {l.label}
-                    </option>
-                  ))}
-                </select>
-                <input
-                  type="file"
-                  accept=".geojson,.json,application/geo+json"
-                  onChange={(e) => onUpload(e.target.files?.[0])}
-                />
-              </div>
-              <p className="hint">Unknown CRS? Add a <code>crs</code> member to the file. Defaults to the layer CRS.</p>
-            </details>
-          </section>
-
-          <section className="card">
-            <div className="card-head">
-              <h2>Confidence</h2>
-            </div>
-            <ul className="legend">
-              <li>
-                <span className="legend-dot high" /> ≥ 0.80 · auto-approved
-              </li>
-              <li>
-                <span className="legend-dot medium" /> 0.60 – 0.80 · officer check
-              </li>
-              <li>
-                <span className="legend-dot low" /> &lt; 0.60 · review required
-              </li>
-            </ul>
-            <div className="legend-extra">
-              <span className="line-sample dashed" /> source geometry
-              <span className="line-sample solid" /> harmonised geometry
-            </div>
-          </section>
-
-          {dataset?.injected_defects && (
-            <section className="card defects">
-              <div className="card-head">
-                <h2>Defects in sample</h2>
-              </div>
-              <div className="defect-grid">
-                {Object.entries(dataset.injected_defects).map(([k, v]) => (
-                  <div key={k} className="defect">
-                    <span>{k.replaceAll('_', ' ')}</span>
-                    <strong>{v}</strong>
-                  </div>
-                ))}
-              </div>
-            </section>
-          )}
-        </aside>
-
-        <main className="map-wrap">
-          <MapView
-            layers={layers}
-            visible={visible}
-            raster={raster}
-            harmonized={harmonized}
-            selectedConflict={selected}
-          />
-          <div className="map-overlay">
-            <span className="map-badge">Working CRS · EPSG:32643</span>
-            {stats && <span className="map-badge">Last run · {stats.elapsed_ms} ms</span>}
-          </div>
-          {error && (
-            <div className="error-banner" role="alert">
-              {error}
-              <button onClick={() => setError(null)} aria-label="Dismiss">
-                ✕
-              </button>
-            </div>
-          )}
-        </main>
-
-        <aside className="panel right-panel">
-          <div className="tabs">
-            <button className={tab === 'conflicts' ? 'active' : ''} onClick={() => setTab('conflicts')}>
-              Conflicts <span>{openConflicts.length}</span>
-            </button>
-            <button className={tab === 'audit' ? 'active' : ''} onClick={() => setTab('audit')}>
-              Audit trail <span>{audit.length}</span>
-            </button>
-            <button className={tab === 'report' ? 'active' : ''} onClick={() => setTab('report')}>
-              Report
-            </button>
-          </div>
-
-          <div className="tab-body">
-            {tab === 'conflicts' &&
-              (selected ? (
-                <EvidencePanel
-                  conflict={selected}
-                  onClose={() => setSelectedId(null)}
-                  onDecide={decide}
-                  officer={officer}
-                  busy={busy}
-                />
-              ) : (
-                <ConflictList
-                  conflicts={conflicts}
-                  filter={filter}
-                  setFilter={setFilter}
-                  onSelect={onSelect}
-                  selectedId={selectedId}
-                  hasRun={!!stats}
-                  autoResolved={autoResolved}
-                />
-              ))}
-            {tab === 'audit' && <AuditTrail entries={audit} />}
-            {tab === 'report' && <ReportPanel stats={stats} dataset={dataset} rules={rules} conflicts={conflicts} />}
-          </div>
-        </aside>
-      </div>
-
+    <>
+      {page}
       {toast && <div className="toast">{toast}</div>}
-    </div>
+    </>
   )
 }

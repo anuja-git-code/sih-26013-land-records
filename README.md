@@ -45,6 +45,27 @@ Open <http://localhost:3000>. API docs: <http://localhost:8000/docs>.
 
 The backend also serves `frontend/dist` at port 8000 after `npm run build`.
 
+### Portal pages
+
+The UI has a public home page, a demo sign-in, and six dashboards behind it.
+
+| Route | Page | What it shows |
+|---|---|---|
+| `#/` | Home | Public overview: why the problem matters, how it works, what the portal gives |
+| `#/login` | Sign in | Pick a demo account, or type a name and choose a role |
+| `#/dashboard` | Overview | KPI cards, resolution status, open conflicts by type, priority conflicts, latest activity |
+| `#/workbench` | Map workbench | Layer toggles, confidence-coloured map, evidence and officer decision panel |
+| `#/conflicts` | Conflict queue | Full review desk: queue on the left, evidence on the right |
+| `#/sources` | Data sources | Every source, its CRS, feature count, handling, sample defects, file upload |
+| `#/audit` | Audit trail | Searchable list of every change |
+| `#/reports` | Reports | Integration summary, extraction quality, timing, rule catalogue, GeoJSON export |
+
+Demo accounts: **Ana Sathe** (Department admin), **R. Kulkarni** (Land records officer) and
+**Jury guest** (Reviewer, read only). Admin and officer can run harmonisation, upload sources and
+decide conflicts. The reviewer can open every page but cannot change records. Sign-in is
+client-side only: no password and no user database. A signed-out visitor who opens a protected
+page goes to the sign-in page and returns to that page after sign-in.
+
 ### Run the backend tests
 
 ```bash
@@ -75,30 +96,41 @@ confidence. Auto-resolved items are listed above it.
 
 ## What the demo does
 
-1. **Dataset loads** — revenue parcels (WGS84), municipal parcels (local engineering grid),
+1. **Home and sign-in** — the public home page explains the problem and the method. Sign in as a
+   demo role to open the dashboards.
+2. **Dataset loads** — revenue parcels (WGS84), municipal parcels (local engineering grid),
    drone footprints (UTM 43N), GT and GNSS points (WGS84), orthophoto/DSM/DTM rasters.
-2. **Run harmonisation** — takes about 100–150 ms for 120 parcels.
-3. **Map** — toggle each source; harmonised parcels are coloured by confidence
+3. **Run harmonisation** — takes about 100–150 ms for 120 parcels. The overview fills with KPIs.
+4. **Map workbench** — toggle each source; harmonised parcels are coloured by confidence
    (green ≥ 0.80, amber 0.60–0.80, red < 0.60). Orthophoto underlays the vector layers.
-4. **Conflicts** — open the queue, pick an item. The map zooms to the parcel and shows the
-   revenue shape, the municipal shape and the extracted building evidence.
-5. **Officer decision** — type a note and approve or reject. For a shift, approval adopts the
+5. **Conflict queue** — open the queue, pick an item. The panel shows the rule, the metrics and
+   the evidence from every source. Press **Show on map** to zoom to the parcel in the workbench.
+6. **Officer decision** — type a note and approve or reject. For a shift, approval adopts the
    municipal survey geometry; rejection restores the revenue geometry.
-6. **Audit trail** — the decision appears with officer name, parcel, rule, old/new source,
-   reason, confidence and timestamp. Download the harmonized GeoJSON from the top bar.
+7. **Audit trail** — the decision appears with officer name, parcel, rule, old/new source,
+   reason, confidence and timestamp. Download the harmonised GeoJSON from the top bar.
 
 ### Five-minute jury script
 
-1. Open the app. It loads the sample dataset and shows the orthophoto with revenue parcels.
-2. Press **Run harmonisation**. It finishes in about 0.1 s: 120 parcels, 5 vector sources, 3 rasters.
-3. Point out the confidence colours and the KPI cards (auto-approved share, open conflicts).
-4. Toggle **Municipal utility parcels** and **Drone footprints** to show the extra sources.
-5. Open **CF-0007 — Parcel shifted by 19.6 m**. The map shows both geometries and the evidence.
+1. Open the app on the public home page. Point out the problem cards and the four-step method.
+2. Press **Sign in** and pick **Ana Sathe — Department admin**.
+3. On the **Overview**, press **Run harmonisation**. It finishes in about 0.1 s: 120 parcels,
+   5 vector sources, 3 rasters. The KPI cards fill: 76 auto-approved, 56 open conflicts,
+   13 auto-resolved, mean confidence 0.84.
+4. Open **Map workbench** in the left menu. Point out the confidence colours and toggle
+   **Municipal utility parcels** and **Drone footprints**.
+5. Open **Conflict queue** and pick **CF-0007 — Parcel shifted by 19.6 m**. The evidence panel
+   shows both geometries and the metrics.
 6. Type a note and press **Approve match**. The parcel takes the municipal survey geometry.
-7. Open **Audit trail** (newest first) and read the new entry aloud: officer, parcel, rule,
+7. Press **Show on map** to see the same evidence in the workbench, or stay on the queue.
+8. Open **Audit trail** and read the new entry aloud: officer, parcel, rule,
    `revenue_parcels → municipal_utility_parcels`, confidence.
-8. Open **Report** to show extraction quality, CRS handling and the rule catalogue.
-9. Press **Export GeoJSON** to show the interoperable output.
+9. Open **Reports** for extraction quality, CRS handling and the rule catalogue, then press
+   **Export GeoJSON**.
+10. Sign out and sign in as **Jury guest** to show the read-only role: the run button and the
+    approve/reject buttons are gone.
+
+> If the Render free service has gone to sleep, the first page load takes about a minute to wake.
 
 ### Rebuild the sample data
 
@@ -167,7 +199,14 @@ repo/
 │   ├── app/store.py             in-process state
 │   ├── app/main.py              REST API + static UI
 │   └── tests/                   29 tests: matching, conflicts, pipeline, API
-└── frontend/src/                React dashboard (Leaflet)
+└── frontend/src/
+    ├── App.jsx                 route guard, data state, role permissions
+    ├── router.js               hash router (home, login, six dashboards)
+    ├── auth.js                 demo roles and browser session
+    ├── portal.css              portal layout and page styles
+    ├── pages/                  Home, Login, Overview, Workbench, Conflicts, Sources, Audit, Reports
+    ├── components/             shell, map, conflict list, evidence panel, audit trail, report panel
+    └── styles.css              base console styles
 ```
 
 ### Processing model
@@ -289,4 +328,6 @@ cd backend && ../.venv/bin/python -m pytest
 - The matcher is rule-weighted spatial analytics, not a trained ML model. It is explainable by design.
 - State is in memory (plus files in `data/output/`); there is no multi-user database.
 - OSM basemap tiles need internet. All project layers still render from the backend without them.
-- Officer identity is a free-text field, with no authentication.
+- Sign-in is a demo role pick. The name and role live in the browser session; the API has no
+  authentication and no user database. A real deployment needs government SSO and server-side
+  role checks.

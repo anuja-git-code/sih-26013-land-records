@@ -23,7 +23,7 @@ const humanize = (value) =>
     .replaceAll('_', ' ')
     .replace(/^./, (ch) => ch.toUpperCase())
 
-export default function EvidencePanel({ conflict, onClose, onDecide, officer, busy }) {
+export default function EvidencePanel({ conflict, onClose, onDecide, onShowOnMap, officer, busy, canDecide = true }) {
   const [note, setNote] = useState('')
 
   useEffect(() => {
@@ -39,8 +39,15 @@ export default function EvidencePanel({ conflict, onClose, onDecide, officer, bu
         <button className="link-btn" onClick={onClose}>
           ← All conflicts
         </button>
-        <span className={`status-pill ${conflict.requires_human ? conflict.status : 'auto'}`}>
-          {conflict.requires_human ? conflict.status.replaceAll('_', ' ') : 'auto-resolved'}
+        <span className="evidence-head-actions">
+          {onShowOnMap && (
+            <button className="btn outline tiny" onClick={() => onShowOnMap(conflict)}>
+              Show on map
+            </button>
+          )}
+          <span className={`status-pill ${conflict.requires_human ? conflict.status : 'auto'}`}>
+            {conflict.requires_human ? conflict.status.replaceAll('_', ' ') : 'auto-resolved'}
+          </span>
         </span>
       </div>
 
@@ -115,6 +122,10 @@ export default function EvidencePanel({ conflict, onClose, onDecide, officer, bu
             {conflict.decision?.ts ? new Date(conflict.decision.ts).toLocaleString() : '—'}
             {conflict.decision?.note ? <p>Note: {conflict.decision.note}</p> : null}
             <p>The decision is in the audit trail.</p>
+          </div>
+        ) : !canDecide ? (
+          <div className="decision-banner auto">
+            <strong>Read-only role.</strong> Sign in as an officer or admin to approve or reject this conflict.
           </div>
         ) : (
           <div className="decision">
